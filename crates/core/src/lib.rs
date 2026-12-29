@@ -16,6 +16,7 @@ pub mod diagnostics;
 pub mod display_server;
 pub mod docs;
 pub mod double_interrupt;
+pub mod ecosystem_updates;
 pub mod engram;
 pub mod explorer;
 pub mod fonts;

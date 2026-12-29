@@ -130,6 +130,7 @@ pub fn run(
         #[cfg(target_os = "macos")]
         crate::platform::icons::set_dock_icon();
         app_update::init(cx);
+        crate::features::ecosystem_updates::ui::init(cx);
         crate::features::hydration::init(cx);
         crate::shared::kisses::init(cx);
         crate::shared::panel_borders::init(cx);
@@ -173,6 +174,7 @@ pub fn run(
             let workspace = cx
                 .new(|cx| Workspace::new(folder.clone(), prompt.clone(), url.clone(), window, cx));
             integration::attach_sidebar(&workspace, window, cx);
+            workspace.update(cx, |workspace, cx| workspace.observe_ecosystem(cx));
             // The pop-up needs the window's root, which `open_window` adds
             // once this closure returns.
             let key_messages = key_messages.clone();

@@ -98,6 +98,9 @@ pub struct SettingsView {
     shell_update: upgrade::ShellUpdateUiState,
     /// Re-render as this app's own update moves along.
     _app_update: Subscription,
+    /// Shared ecosystem radar (also shown in the title-bar dialog).
+    ecosystem: Entity<crate::features::ecosystem_updates::ui::Radar>,
+    _ecosystem: Subscription,
     /// Notification configuration write feedback.
     notifications: notifications::NotificationUiState,
     /// Setup & requirements: the onboarding checklist, embedded.
@@ -191,6 +194,8 @@ impl SettingsView {
         let setup_sub = cx.subscribe(&setup, |_, _, event, cx| {
             cx.emit(SettingsEvent::Setup(event.clone()));
         });
+        let ecosystem = crate::features::ecosystem_updates::ui::model(cx);
+        let ecosystem_sub = cx.observe(&ecosystem, |_, _, cx| cx.notify());
         let mut this = Self {
             cwd,
             tab_layout,
@@ -219,6 +224,8 @@ impl SettingsView {
             background: background::BackgroundUiState::default(),
             shell_update: upgrade::ShellUpdateUiState::default(),
             _app_update: cx.observe_global::<app_update::AppUpdate>(|_, cx| cx.notify()),
+            ecosystem,
+            _ecosystem: ecosystem_sub,
             notifications: notifications::NotificationUiState::default(),
             setup,
             _setup: setup_sub,

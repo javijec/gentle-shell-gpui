@@ -25,6 +25,7 @@ pub(super) fn render(
         .child(view.changelog_section(cx))
         .child(app::app_section(cx))
         .child(backend_updates_section(view, snapshot, cx))
+        .child(section(IconName::RefreshCw, "Ecosistema Gentleman").child(view.ecosystem.clone()))
 }
 
 fn backend_updates_section(

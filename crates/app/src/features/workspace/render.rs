@@ -531,6 +531,24 @@ impl Render for Workspace {
                                                 .bg(ui::border()),
                                         )
                                     })
+                                    .child(
+                                        Button::new("ecosystem-updates")
+                                            .ghost()
+                                            .small()
+                                            .label(
+                                                crate::features::ecosystem_updates::ui::badge(cx)
+                                                    .unwrap_or_else(|| "Ecosistema".into()),
+                                            )
+                                            .tooltip(
+                                                "Buscar y gestionar actualizaciones del ecosistema",
+                                            )
+                                            .on_mouse_down(MouseButton::Left, |_, _, cx| {
+                                                cx.stop_propagation()
+                                            })
+                                            .on_click(cx.listener(|this, _, window, cx| {
+                                                this.open_ecosystem_updates(window, cx)
+                                            })),
+                                    )
                                     .when_some(
                                         crate::features::app_update::badge(cx),
                                         |d, (label, tip)| {

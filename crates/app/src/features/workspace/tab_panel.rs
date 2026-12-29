@@ -1550,6 +1550,7 @@ pub(super) mod tests {
             ws.tabs_sidebar_hidden = false;
             ws.sidebar_visible = true;
             crate::shared::themes::init(cx);
+            crate::features::ecosystem_updates::ui::init(cx);
             ws.open_settings(window, cx);
             let Some((Overlay::Settings(view), _)) = &ws.overlay else {
                 panic!("Configuration must open from the workspace");

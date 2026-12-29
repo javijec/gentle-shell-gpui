@@ -771,6 +771,44 @@ impl Workspace {
         self.show_overlay(Overlay::Profiles(view), subscription, window, cx);
     }
 
+    /// Retain one observer per workspace; progress never repeats the bell notice.
+    pub(crate) fn observe_ecosystem(&mut self, cx: &mut Context<Self>) {
+        let radar = crate::features::ecosystem_updates::ui::model(cx);
+        let mut last_notice = radar.read(cx).notice();
+        if let Some(message) = &last_notice {
+            self.ecosystem_notice(message.clone(), cx);
+        }
+        let subscription = cx.observe(&radar, move |this, radar, cx| {
+            let notice = radar.read(cx).notice();
+            if notice != last_notice {
+                if let Some(message) = &notice {
+                    this.ecosystem_notice(message.clone(), cx);
+                }
+                last_notice = notice;
+            }
+            cx.notify();
+        });
+        self._lifecycle.push(subscription);
+    }
+
+    fn ecosystem_notice(&mut self, message: String, cx: &mut Context<Self>) {
+        self.notices.update(cx, |store, cx| {
+            store.push(
+                gentle_core::transcript::NoticeLevel::Info,
+                message,
+                "Ecosistema".into(),
+                None,
+                std::time::Instant::now(),
+            );
+            cx.notify();
+        });
+    }
+
+    /// Native dialog; the retained model keeps running when it is closed.
+    pub(super) fn open_ecosystem_updates(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        crate::features::ecosystem_updates::ui::open(window, cx);
+    }
+
     /// Configuration on its Updates page, for the title-bar update pill.
     pub(super) fn open_app_updates(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_settings(window, cx);
